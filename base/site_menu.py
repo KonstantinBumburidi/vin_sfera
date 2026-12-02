@@ -24,6 +24,8 @@ ROW_1 = [
         item("Каналы Майя", "/kanaly-maya/"),
     ]),
     item("Кинезиология", "/kineziolog/"),
+    item("Остеопатия", "/osteopatiya/"),
+    item("P-DTR", "/p-dtr/"),
     item("Биорезонанс", "/biorezonans/"),
 ]
 
