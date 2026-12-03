@@ -233,6 +233,9 @@ WAGTAIL_SITE_NAME = "vin_sfera"
 WAGTAILSEARCH_BACKENDS = {
     "default": {
         "BACKEND": "wagtail.search.backends.database",
+        # русская морфология (тревога = тревоги) и стоп-слова («и», «как», «что» не ищутся);
+        # после смены — python3 manage.py update_index
+        "SEARCH_CONFIG": "russian",
     }
 }
 

@@ -13,7 +13,10 @@ def search(request):
 
     # Search
     if search_query:
-        search_results = Page.objects.live().search(search_query)
+        # operator="or": страница подходит, если в ней есть хоть одно слово запроса
+        # (по умолчанию — все слова сразу, и вопросы своими словами почти ничего не находили);
+        # сверху — страницы, где совпало больше слов
+        search_results = Page.objects.live().search(search_query, operator="or")
 
         # Записываем запрос (только первую страницу результатов, не длиннее 255 символов)
         if str(page) == "1" and search_query.strip():
