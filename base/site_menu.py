@@ -15,22 +15,18 @@ def item(title, url=None, children=None):
     return {"title": title, "url": url, "children": children or []}
 
 
-# Строка 1 — центр и практики (крупно)
+# Строка 1 — практики центра (крупно)
 ROW_1 = [
-    item("О нас", "/about/"),
-    item("Космоэнергетика", None, [
-        item("Матрицы Архангелов", "/svet_freq/"),
-        item("Классические каналы", "/kosmoenergy/"),
-        item("Каналы Майя", "/kanaly-maya/"),
-    ]),
     item("Кинезиология", "/kineziolog/"),
     item("Остеопатия", "/osteopatiya/"),
     item("P-DTR", "/p-dtr/"),
     item("Биорезонанс", "/biorezonans/"),
+    item("Энергопрактики", "/energopraktiki/"),
 ]
 
-# Строка 2 — материалы (мельче, на более тёмной полосе)
+# Строка 2 — о центре, материалы и направление «Сфера сознания» (мельче, на более тёмной полосе)
 ROW_2 = [
+    item("О нас", "/about/"),
     item("Обучение", None, [
         item("Видеоуроки", "/videos/"),
         item("Аудиоуроки", "/materials/audio/"),
@@ -46,6 +42,11 @@ ROW_2 = [
     ]),
     item("Музыка", "/materials/music/"),
     item("Новости", "/novosty/"),
+    item("Космоэнергетика", None, [
+        item("Матрицы Архангелов", "/svet_freq/"),
+        item("Классические каналы", "/kosmoenergy/"),
+        item("Каналы Майя", "/kanaly-maya/"),
+    ]),
 ]
 
 def _is_active(url, path):

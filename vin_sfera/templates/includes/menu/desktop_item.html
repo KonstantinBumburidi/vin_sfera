@@ -12,7 +12,8 @@
     {% endif %}
 
     {% if it.children %}
-        <ul class="absolute left-0 top-full w-60 bg-cyan-700 rounded-lg shadow-lg py-2 z-50
+        {# У последнего пункта строки подменю открывается влево, чтобы не вылезать за край экрана #}
+        <ul class="absolute {% if forloop.last %}right-0{% else %}left-0{% endif %} top-full w-60 bg-cyan-700 rounded-lg shadow-lg py-2 z-50
                    opacity-0 invisible group-hover:opacity-100 group-hover:visible
                    group-focus-within:opacity-100 group-focus-within:visible
                    pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto
