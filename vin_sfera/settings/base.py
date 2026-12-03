@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "wagtail.contrib.redirects",
     "wagtail.contrib.settings",
     "wagtail.contrib.sitemaps",
+    "wagtail.contrib.search_promotions",  # журнал поисковых запросов
     "django.contrib.sitemaps",
     "wagtail.embeds",
     "wagtail.sites",
