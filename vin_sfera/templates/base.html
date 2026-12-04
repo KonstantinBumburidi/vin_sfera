@@ -19,7 +19,8 @@
         <link rel="canonical" href="{{ request.build_absolute_uri }}">
     {% endif %}
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    {# plugins=typography — стили для текста в блоках с классом prose (абзацы, списки, подзаголовки) #}
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     {# JSON-LD организации: base/templatetags/seo_tags.py #}
     {% organization_jsonld %}
 </head>

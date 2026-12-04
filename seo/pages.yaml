@@ -44,7 +44,7 @@
   seo_title: P-DTR в Алматы — метод Хосе Паломара | Путь Здоровья
   description: 'P-DTR (Proprioceptive Deep Tendon Reflex) — метод Хосе Паломара: работа с болью и нарушениями движения через рецепторы тела. Центр «Путь Здоровья», Алматы.'
   image: ''
-  noindex: true
+  noindex: false
 /energopsihologiya/:
   page: Энергопсихология
   old_url: /energopraktiki/
