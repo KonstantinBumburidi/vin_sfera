@@ -9,6 +9,9 @@
 Прежняя версия при этом не теряется: её можно вернуть в админке («История» → «Ревизии»).
 SEO (title, description, noindex) здесь не меняется — для этого seo/pages.yaml и apply_seo.
 
+Картинки для блоков лежат в home/data/sections/<slug>/ и при первом запуске загружаются
+в «Изображения» Wagtail (повторно не загружаются: ищутся по названию image_title).
+
 Формат файла — см. комментарий в начале home/data/sections/p-dtr.yaml.
 """
 import json
@@ -17,9 +20,11 @@ from pathlib import Path
 
 import yaml
 from django.core.exceptions import ValidationError
+from django.core.files.images import ImageFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from django.utils.html import strip_tags
+from django.utils.html import escape, strip_tags
+from wagtail.images import get_image_model
 
 from base.seo_file import find_page, get_site
 from home.models import SectionPage
@@ -64,11 +69,17 @@ class Command(BaseCommand):
             raise CommandError(f"/{slug}/ — это {type(page).__name__}, а команда наполняет только страницы раздела (SectionPage)")
 
         intro = clean_html(data.get("intro"))
-        raw_body = [self.build_block(b, i) for i, b in enumerate(data.get("blocks") or [], 1)]
-        self.check_anchors(raw_body)
-        body = self.validate(raw_body)
-
+        self.images_dir = DATA_DIR / slug
+        self.dry_run = True  # первый проход только проверяет: картинки не загружаются
+        self.images = []  # (название, файл, уже есть в Wagtail)
+        blocks = data.get("blocks") or []
+        for b in blocks:
+            self.check_image(b)
+        self.report_images()
         filled = len(page.body) > 0 or plain(page.intro or "", 1000).lower().rstrip(".") not in PLACEHOLDER_INTROS
+        raw_body = [self.build_block(b, i) for i, b in enumerate(blocks, 1)]
+        self.check_anchors(raw_body)
+        self.validate(raw_body)
         self.report(page, intro, raw_body, filled)
 
         if not force:
@@ -85,6 +96,9 @@ class Command(BaseCommand):
             return
 
         with transaction.atomic():
+            # Картинки загружаются только сейчас: блоки собираются заново уже с их настоящими id
+            self.dry_run = False
+            body = self.validate([self.build_block(b, i) for i, b in enumerate(blocks, 1)])
             page.intro = intro
             page.body = body
             revision = page.save_revision(log_action=True)
@@ -98,11 +112,15 @@ class Command(BaseCommand):
         if kind == "text":
             if not b.get("content"):
                 raise CommandError(f"Блок {n}: пустой content")
+            content = clean_html(b.get("content"))
+            if b.get("image"):
+                figure = self.image_html(b)
+                content = figure + content if b.get("image_position") == "before" else content + figure
             return {"type": "text_only", "value": {
                 "anchor": (b.get("anchor") or "").strip(),
                 "title": (b.get("title") or "").strip(),
                 "description": clean_html(b.get("description")),
-                "content": clean_html(b.get("content")),
+                "content": content,
             }}
         if kind == "button":
             if not (b.get("text") and b.get("url")):
@@ -114,6 +132,47 @@ class Command(BaseCommand):
                 "external_url": b["url"].strip(),
             }}
         raise CommandError(f"Блок {n}: неизвестный type «{kind}» (бывает text или button)")
+
+    # ---------- картинки ----------
+    def image_title(self, b):
+        return (b.get("image_title") or Path(b["image"]).stem).strip()
+
+    def check_image(self, b):
+        if not b.get("image"):
+            return
+        if b.get("type") != "text":
+            raise CommandError(f"Картинка {b['image']}: картинки бывают только у блоков type: text")
+        path = self.images_dir / b["image"]
+        exists = get_image_model().objects.filter(title=self.image_title(b)).exists()
+        if not exists and not path.exists():
+            raise CommandError(f"Нет файла картинки {path}. Положите его в папку {self.images_dir}/")
+        self.images.append((self.image_title(b), b["image"], exists))
+
+    def report_images(self):
+        for title, filename, exists in self.images:
+            state = "уже есть в «Изображениях»" if exists else "будет загружена"
+            self.stdout.write(f"Картинка {filename} («{title}»): {state}")
+
+    def get_or_upload(self, b):
+        Image = get_image_model()
+        title = self.image_title(b)
+        image = Image.objects.filter(title=title).first()
+        if image:
+            return image
+        with open(self.images_dir / b["image"], "rb") as f:
+            image = Image(title=title, file=ImageFile(f, name=Path(b["image"]).name))
+            image.save()
+        self.stdout.write(f"  загружена картинка {b['image']}")
+        return image
+
+    def image_html(self, b):
+        """Картинка во всю ширину блока (как «Вставить изображение» в редакторе) и подпись под ней."""
+        image_id = 0 if self.dry_run else self.get_or_upload(b).pk
+        alt = escape(" ".join(str(b.get("image_alt") or self.image_title(b)).split()))
+        html = f'<embed embedtype="image" id="{image_id}" format="fullwidth" alt="{alt}"/>'
+        if b.get("image_caption"):
+            html += f'<p><i>{clean_html(b["image_caption"])}</i></p>'
+        return html
 
     def check_anchors(self, raw_body):
         seen = set()
@@ -145,6 +204,7 @@ class Command(BaseCommand):
             v = block["value"]
             if block["type"] == "text_only":
                 mark = f"#{v['anchor']}" if v["anchor"] else "(вне оглавления)"
-                self.stdout.write(f"  {n:2}. Текст  «{v['title'] or '—'}» {mark}")
+                pic = " + картинка" if "embedtype=\"image\"" in v["content"] else ""
+                self.stdout.write(f"  {n:2}. Текст  «{v['title'] or '—'}» {mark}{pic}")
             else:
                 self.stdout.write(f"  {n:2}. Кнопка «{v['button_text']}» → {v['external_url']}")
