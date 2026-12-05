@@ -11,7 +11,7 @@
 
             {% if toc and toc_after == -1 %}{% include "home/includes/section_toc.html" %}{% endif %}
 
-            {% for block in page.body %}
+            {% for block in page.visible_body %}
                 {% include_block block %}
                 {% if toc %}
                     {% if forloop.counter0 == toc_after %}

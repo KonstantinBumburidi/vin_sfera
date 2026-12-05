@@ -24,6 +24,7 @@ from spblock.blocks import (
     TextImageBlock,
     TextOnlyBlock,
     WidthButtonBlock,
+    visible_blocks,
 )
 
 #-----------------------------------------------------------------------------------
@@ -58,6 +59,11 @@ class SectionPage(SeoPageMixin, Page):
 
     TOC_MIN_ITEMS = 3  # оглавление показывается, если блоков с якорем не меньше
 
+    @property
+    def visible_body(self):
+        """Блоки без скрытых (галочка «Скрыть на сайте»)."""
+        return visible_blocks(self.body)
+
     def build_toc(self):
         """Оглавление из блоков «Текст» с якорем.
 
@@ -66,7 +72,8 @@ class SectionPage(SeoPageMixin, Page):
         """
         groups = [{"title": None, "anchor": None, "items": []}]
         count = 0
-        for block in self.body:
+        body = self.visible_body
+        for block in body:
             value = block.value
             anchor = value.get("anchor") if hasattr(value, "get") else None
             if not anchor:
@@ -84,7 +91,7 @@ class SectionPage(SeoPageMixin, Page):
             return [], -1
         groups = [g for g in groups if g["title"] or g["items"]]
         # Если первый блок — вступление без якоря («Обзор»), оглавление идёт после него
-        first = self.body[0].value if len(self.body) else None
+        first = body[0].value if body else None
         after = 0 if first is not None and hasattr(first, "get") and not first.get("anchor") else -1
         return groups, after
 
