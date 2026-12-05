@@ -41,7 +41,7 @@ ROW_2 = [
         item("Статьи", "/materials/blogs/"),
     ]),
     item("Музыка", "/materials/music/"),
-    item("Новости", "/novosty/"),
+    item("Новости", None),  # скрыто временно; вернуть: item("Новости", "/novosty/"),
     item("Космоэнергетика", None, [
         item("Матрицы Архангелов", "/svet_freq/"),
         item("Классические каналы", "/kosmoenergy/"),
