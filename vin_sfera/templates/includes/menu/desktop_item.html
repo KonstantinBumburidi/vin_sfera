@@ -19,9 +19,23 @@
                    pointer-events-none group-hover:pointer-events-auto group-focus-within:pointer-events-auto
                    transition-all duration-300 ease-in-out text-base font-normal">
             {% for ch in it.children %}
-                <li>
-                    <a href="{{ ch.url }}" class="block px-4 py-2 hover:bg-cyan-600 hover:text-cyan-200 transition {% if ch.active %}bg-cyan-600 text-cyan-100{% else %}text-white{% endif %}">{{ ch.title }}</a>
-                </li>
+                {% if ch.children %}
+                    {# Подгруппа: подзаголовок (без ссылки) и её пункты с отступом #}
+                    <li class="{% if not forloop.first %}mt-1 pt-2 border-t border-white/15{% endif %}">
+                        <span class="block px-4 pt-1 pb-1 text-xs uppercase tracking-wider text-cyan-200/80">{{ ch.title }}</span>
+                        <ul>
+                            {% for g in ch.children %}
+                                <li>
+                                    <a href="{{ g.url }}" class="block pl-7 pr-4 py-2 hover:bg-cyan-600 hover:text-cyan-200 transition {% if g.active %}bg-cyan-600 text-cyan-100{% else %}text-white{% endif %}">{{ g.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{{ ch.url }}" class="block px-4 py-2 hover:bg-cyan-600 hover:text-cyan-200 transition {% if ch.active %}bg-cyan-600 text-cyan-100{% else %}text-white{% endif %}">{{ ch.title }}</a>
+                    </li>
+                {% endif %}
             {% endfor %}
         </ul>
     {% endif %}
