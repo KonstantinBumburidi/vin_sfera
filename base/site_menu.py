@@ -35,7 +35,7 @@ ROW_2 = [
         item("Поля", "/materials/obolochka/"),
         item("Эмоции и точки", "/materials/emocii-i-tochki/"),
     ]),
-    item("База знаний", "/baza-znaniy/"),
+    item("База знаний", None),  # скрыто временно; вернуть: item("База знаний", "/baza-znaniy/"),
     item("Библиотека", None, [
         item("Книги", "/materials/books/"),
         item("Статьи", "/materials/blogs/"),
