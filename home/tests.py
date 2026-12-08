@@ -30,9 +30,16 @@ class HomeTests(WagtailPageTestCase):
         Create a homepage instance for testing.
         """
         root_page = Page.get_first_root_node()
-        Site.objects.create(hostname="testsite", root_page=root_page, is_default_site=True)
         self.homepage = HomePage(title="Home")
         root_page.add_child(instance=self.homepage)
+        # В тестовой базе Site уже создан миграциями Wagtail: второй сайт по умолчанию
+        # ломает {% get_settings use_default_site=True %} (MultipleObjectsReturned)
+        site = Site.objects.filter(is_default_site=True).first()
+        if site:
+            site.root_page = self.homepage
+            site.save()
+        else:
+            Site.objects.create(hostname="testsite", root_page=self.homepage, is_default_site=True)
 
     def test_homepage_is_renderable(self):
         self.assertPageIsRenderable(self.homepage)
