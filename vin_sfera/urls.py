@@ -36,6 +36,11 @@ urlpatterns = [
         template_name='yandex_8e8a649b7e316943.html',
         content_type='text/html'
     )),
+    # файл подтверждения для рекламы
+    path('06822f953a30b682863af7ca5ee12405d224ef3d.html', TemplateView.as_view(
+        template_name='06822f953a30b682863af7ca5ee12405d224ef3d.html',
+        content_type='text/html'
+    )),
 
 ]
 
