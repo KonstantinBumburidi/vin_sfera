@@ -47,6 +47,7 @@ python3 manage.py runserver
 
 ## Команды проекта
 
+
 Все запускаются как `python3 manage.py КОМАНДА`; у большинства есть `--dry-run` и `--help`.
 
 | Команда | Что делает |
