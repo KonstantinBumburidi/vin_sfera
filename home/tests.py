@@ -40,3 +40,36 @@ class HomeTests(WagtailPageTestCase):
     def test_homepage_template_used(self):
         response = self.client.get(self.homepage.url)
         self.assertTemplateUsed(response, "home/home_page.html")
+
+
+class PreviewTests(WagtailPageTestCase):
+    """Тестовые страницы /preview/<имя>/ с картинкой из media/preview/."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from django.test import override_settings
+
+        self.tmp = tempfile.TemporaryDirectory()
+        folder = Path(self.tmp.name) / "preview"
+        folder.mkdir()
+        (folder / "eskiz_test.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+        self.override = override_settings(MEDIA_ROOT=self.tmp.name)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        self.tmp.cleanup()
+
+    def test_preview_image(self):
+        response = self.client.get("/preview/eskiz_test/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "/media/preview/eskiz_test.png?v=")
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+
+    def test_preview_missing(self):
+        self.assertEqual(self.client.get("/preview/net-takogo/").status_code, 404)
+
+    def test_preview_index(self):
+        response = self.client.get("/preview/")
+        self.assertContains(response, "eskiz_test")

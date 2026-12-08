@@ -17,6 +17,7 @@ media/original_images/
 media/images/
 media/documents/
 media/audio/
+media/preview/
 
 # Static и collectstatic
 staticfiles/
@@ -36,3 +37,6 @@ dump*.json
 # OS
 .DS_Store
 Thumbs.db
+
+# Снимки страниц (scripts/shots.py)
+screens/

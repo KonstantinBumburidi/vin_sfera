@@ -7,7 +7,7 @@ from wagtail.admin import urls as wagtailadmin_urls
 from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.contrib.sitemaps.views import sitemap
-from home.views import robots_txt
+from home.views import robots_txt, preview_image, preview_index
 from search import views as search_views
 
 # from django.contrib.sitemaps.views import sitemap as django_sitemap_view
@@ -25,6 +25,9 @@ urlpatterns = [
     path('channels/', include('channels.urls')),
     path('cabinet/', include('account.urls')),
     path("robots.txt", robots_txt),
+    # тестовые страницы с эскизами: media/preview/<имя>.png → /preview/<имя>/
+    path("preview/", preview_index, name="preview_index"),
+    path("preview/<slug:name>/", preview_image, name="preview_image"),
     path('yandex_6da6814435e0cb91.html', TemplateView.as_view(
         template_name='yandex_6da6814435e0cb91.html',
         content_type='text/html'

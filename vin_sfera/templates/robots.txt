@@ -9,5 +9,6 @@ Disallow: /search/
 Disallow: /documents/download/
 Disallow: /accounts/
 Disallow: /cabinet/
+Disallow: /preview/
 
 Sitemap: {{ sitemap_url }}

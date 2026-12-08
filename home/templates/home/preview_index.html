@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Эскизы</title>
+    <style>
+        body { margin: 40px auto; max-width: 720px; padding: 0 16px; font: 16px/1.6 system-ui, sans-serif; color: #142a2e; }
+        h1 { font-size: 24px; margin: 0 0 16px; }
+        li { margin: 6px 0; }
+        a { color: #0e7490; }
+        small { color: #667; }
+    </style>
+</head>
+<body>
+    <h1>Эскизы</h1>
+    {% if items %}
+        <ul>
+            {% for it in items %}
+                <li><a href="{% url 'preview_image' it.name %}">{{ it.name }}</a> <small>{{ it.file }}</small></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Пока пусто. Положите картинку в папку media/preview/ на сервере.</p>
+    {% endif %}
+</body>
+</html>
