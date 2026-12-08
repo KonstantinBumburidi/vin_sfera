@@ -102,3 +102,7 @@ sudo systemctl restart vin_sfera
 - dumpdata без `contenttypes`, `auth.permission`, `sessions`, `wagtailsearch.indexentry`.
 - После `migrate` на пустой базе удалить созданную Wagtail страницу «Welcome» и Site
   (`Page.objects.filter(depth__gt=1).delete()`, `Site.objects.all().delete()`), потом loaddata и `update_index`.
+
+## Самообучение скиллов
+- Схема и правила — `docs/self-improving-skills.md`. Команды: `/lesson` (записать урок), `/improve-skill` (цикл улучшения с одобрением).
+- `.claude/evals/` (ключ ответов) правит только владелец вручную; Claude запись туда запрещена (`.claude/settings.json`).

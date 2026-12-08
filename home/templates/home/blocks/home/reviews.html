@@ -1,0 +1,14 @@
+{# Пока отзывов нет, блок не выводится совсем #}
+{% if value.items %}
+<section class="hp-sec" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <h2 class="hp-h2" style="margin-bottom:24px">{{ value.title }}</h2>
+    <div class="hp-rev">
+        {% for it in value.items %}
+            <figure>
+                <blockquote>{{ it.text|linebreaksbr }}</blockquote>
+                {% if it.author %}<figcaption>{{ it.author }}</figcaption>{% endif %}
+            </figure>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

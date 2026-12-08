@@ -1,0 +1,17 @@
+{% load wagtailcore_tags %}
+<section class="hp-sec aqua" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <h2 class="hp-h2">{{ value.title }}</h2>
+    {% if value.intro %}<p class="hp-lead">{{ value.intro }}</p>{% endif %}
+    <div class="hp-cgrid">
+        {% for it in value.items %}
+            {% if it.page or it.url %}
+                <a class="hp-ci" href="{% if it.page %}{% pageurl it.page %}{% else %}{{ it.url }}{% endif %}">
+            {% else %}
+                <div class="hp-ci">
+            {% endif %}
+                <b>{{ it.title }}</b>
+                {% if it.methods %}<span>{{ it.methods }}</span>{% endif %}
+            {% if it.page or it.url %}</a>{% else %}</div>{% endif %}
+        {% endfor %}
+    </div>
+</section>

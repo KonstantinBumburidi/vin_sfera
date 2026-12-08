@@ -23,6 +23,7 @@
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
     {# JSON-LD организации: base/templatetags/seo_tags.py #}
     {% organization_jsonld %}
+    {% block extra_head %}{% endblock %}
 </head>
 <body class="antialiased text-gray-800 bg-gray-100 font-sans min-h-screen flex flex-col">
     {% include "includes/gtm_body.html" %}
@@ -157,7 +158,6 @@
                 <h4 class="text-lg font-semibold mb-2">Контакты:</h4>
                 <p class="text-base leading-relaxed">
                     г. Алматы ул. Сатпаева 90/4<br>
-                    Бэлла Владимировна Бумбуриди<br>
                     <a href="tel:+77776869975" class="hover:underline transition text-cyan-700">
                         +7 777-686-9975
                     </a>

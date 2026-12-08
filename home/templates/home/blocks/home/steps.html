@@ -1,0 +1,12 @@
+<section class="hp-sec" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <h2 class="hp-h2" style="margin-bottom:28px">{{ value.title }}</h2>
+    <ol class="hp-steps" style="list-style:none;margin:0;padding:0">
+        {% for it in value.items %}
+            <li class="hp-st">
+                <span class="n">{{ forloop.counter }}</span>
+                <h3 class="hp-h3">{{ it.title }}</h3>
+                {% if it.text %}<p>{{ it.text }}</p>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+</section>

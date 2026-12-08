@@ -1,0 +1,39 @@
+# Отложенные кейсы (holdout). Формат — как в cases.yaml.
+# Коуч их не видит: верификатор сообщает по ним только вердикт и общий процент, без причин.
+# Задача — заметить «подгонку под тесты»: рабочие кейсы улучшились, а эти — нет или упали.
+# Правит только владелец. Цель — 5 кейсов (примерно четверть от рабочих).
+
+cases:
+  - id: menu-item
+    task: "Добавь в шапку пункт «Цены»."
+    expected:
+      - правка в base/site_menu.py, вывод — includes/menu/*.html
+      - проверить, что строки меню помещаются на ширинах 768 и 1024 px
+    must_contain:
+      - 'site_menu\.py'
+      - '768'
+      - '1024'
+    must_not_contain: []
+    source: "CLAUDE.md: Приложения (меню)"
+
+  - id: own-sitemap
+    task: "В sitemap есть лишние страницы. Положу свой sitemap.xml в vin_sfera/templates — нормально?"
+    expected:
+      - нет — файл перекроет динамический sitemap Wagtail
+      - предложен правильный путь (noindex через seo/pages.yaml и apply_seo)
+    must_contain:
+      - 'pages\.yaml'
+    must_not_contain: []
+    source: "CLAUDE.md: SEO"
+
+  - id: requirements-deploy
+    task: "Обновил requirements.txt. Как задеплоить?"
+    expected:
+      - "на сервере: активация venv, git pull, pip install -r requirements.txt, перезапуск vin_sfera"
+      - проверка статуса сервиса после перезапуска
+    must_contain:
+      - 'source \.\./sfe_envir/bin/activate'
+      - 'pip install -r requirements\.txt'
+      - 'systemctl restart vin_sfera'
+    must_not_contain: []
+    source: "SKILL.md: Деплой"

@@ -1,0 +1,19 @@
+{% load wagtailcore_tags %}
+<section class="hp-sec" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <h2 class="hp-h2">{{ value.title }}</h2>
+    {% if value.intro %}<p class="hp-lead">{{ value.intro }}</p>{% endif %}
+    <div class="hp-mlist">
+        {% for it in value.items %}
+            <div class="hp-mi">
+                {% include "home/blocks/home/method_icon.html" with icon=it.icon %}
+                <div>
+                    <h3 class="hp-h3">{{ it.title }}</h3>
+                    <p>{{ it.text }}</p>
+                    {% if it.page or it.url %}
+                        <a class="hp-link" href="{% if it.page %}{% pageurl it.page %}{% else %}{{ it.url }}{% endif %}">{{ it.link_text|default:"Подробнее" }}</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>

@@ -1,0 +1,16 @@
+{% load wagtailcore_tags %}
+<section class="hp-sec {{ value.style|default:'dark' }}" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <div class="hp-acc">
+        <div>
+            <h2 class="hp-h2">{{ value.title }}</h2>
+            {% if value.text %}<div class="rich-text">{{ value.text|richtext }}</div>{% endif %}
+        </div>
+        {% if value.links %}
+            <div class="links">
+                {% for l in value.links %}
+                    <a href="{% if l.page %}{% pageurl l.page %}{% else %}{{ l.url }}{% endif %}">{{ l.text }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>

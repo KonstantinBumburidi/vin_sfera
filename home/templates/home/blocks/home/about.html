@@ -1,0 +1,17 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{# «Текст + изображение» в оформлении главной (блок section) #}
+<section class="hp-sec" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <div class="hp-ti">
+        <div>
+            <h2 class="hp-h2">{{ value.title }}</h2>
+            <div class="rich-text">{{ value.text|richtext }}</div>
+            {% if value.show_button and value.button_page %}
+                <a class="hp-cta" style="margin-top:12px" href="{% pageurl value.button_page %}">{{ value.button_text|default:"Подробнее" }}</a>
+            {% endif %}
+        </div>
+        {% if value.image %}
+            {% image value.image fill-720x480 as img %}
+            <img src="{{ img.url }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt|default:value.title }}" loading="lazy">
+        {% endif %}
+    </div>
+</section>

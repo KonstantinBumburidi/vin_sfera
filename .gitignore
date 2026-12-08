@@ -40,3 +40,6 @@ Thumbs.db
 
 # Снимки страниц (scripts/shots.py)
 screens/
+
+# Прогоны самообучения скиллов (временные, пересоздаются /improve-skill)
+.claude/selfimprove/runs/

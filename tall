@@ -1,0 +1,14 @@
+[1mdiff --git a/.claude/skills/vin-sfera-wagtail/SKILL.md b/.claude/skills/vin-sfera-wagtail/SKILL.md[m
+[1mindex ae6dc4f..fec293c 100644[m
+[1m--- a/.claude/skills/vin-sfera-wagtail/SKILL.md[m
+[1m+++ b/.claude/skills/vin-sfera-wagtail/SKILL.md[m
+[36m@@ -73,3 +73,9 @@[m [msudo systemctl status vin_sfera --no-pager[m
+ - На сервере не забыта активация venv?[m
+ - Нужны ли после изменения миграции, collectstatic, перезапуск `vin_sfera`?[m
+ - Новые файлы попадут в git?[m
+[32m+[m
+[32m+[m[32m## Уроки и самообучение[m
+[32m+[m[32m- Если владелец поправил меня, переспросил или сделал шаг руками — в конце ответа предложить `/lesson`.[m
+[32m+[m[32m- Уроки копятся в `LEARNINGS.md` рядом с этим файлом. Этот SKILL.md меняется только через `/improve-skill`[m
+[32m+[m[32m  и с одобрения владельца (схема — `docs/self-improving-skills.md`), потому что непроверенная правка повторяется в каждой сессии.[m
+[32m+[m[32m- Держать этот файл не длиннее ~300 строк.[m

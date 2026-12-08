@@ -1,0 +1,13 @@
+{% load wagtailcore_tags home_tags %}
+{% if value.items %}
+<section class="hp-sec hp-faq" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <h2 class="hp-h2">{{ value.title }}</h2>
+    {% for it in value.items %}
+        <details>
+            <summary>{{ it.question }}</summary>
+            <div class="ans">{{ it.answer|richtext }}</div>
+        </details>
+    {% endfor %}
+    {% faq_jsonld value.items %}
+</section>
+{% endif %}

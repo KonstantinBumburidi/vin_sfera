@@ -24,6 +24,13 @@ from spblock.blocks import (
     TextImageBlock,
     TextOnlyBlock,
     WidthButtonBlock,
+    MethodsBlock,
+    ConcernsBlock,
+    StepsBlock,
+    AccentBlock,
+    FaqBlock,
+    ReviewsBlock,
+    ContactsBlock,
     visible_blocks,
 )
 
@@ -34,11 +41,24 @@ class HomePage(SeoPageMixin, Page):
         ('section', TextImageBlock()),
         ('text_only', TextOnlyBlock()),
         ('width_button', WidthButtonBlock()),
+        # блоки новой главной (декабрь 2026), наполнение: python3 manage.py fill_home_page
+        ('methods', MethodsBlock()),
+        ('concerns', ConcernsBlock()),
+        ('steps', StepsBlock()),
+        ('accent', AccentBlock()),
+        ('faq', FaqBlock()),
+        ('reviews', ReviewsBlock()),
+        ('contacts', ContactsBlock()),
     ], use_json_field=True, blank=True, collapsed=True, verbose_name="Контент (блоки)")
 
     content_panels = Page.content_panels + [
         FieldPanel('content_blocks'),   # новое поле
     ]
+
+    @property
+    def visible_content(self):
+        """Блоки без скрытых (галочка «Скрыть на сайте»)."""
+        return visible_blocks(self.content_blocks)
 
 class SectionPage(SeoPageMixin, Page):
     # Можно добавить свои поля, например описание, изображения и т.д.

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(.claude/evals/**)",
+      "Edit(.claude/agents/skill-verifier.md)",
+      "Edit(.claude/selfimprove/eval_regex.py)"
+    ]
+  }
+}

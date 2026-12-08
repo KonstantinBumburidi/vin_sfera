@@ -1,0 +1,88 @@
+# Ключ ответов (рабочие кейсы) для скилла vin-sfera-wagtail.
+# Правит ТОЛЬКО владелец, вручную (в PyCharm). Claude запись в .claude/evals/ запрещена
+# (.claude/settings.json → permissions.deny).
+#
+# Поля кейса:
+#   id               — уникальный, латиницей; ответ в прогоне лежит в <id>.md
+#   task             — запрос так, как его написал бы владелец
+#   expected         — обязательные элементы правильного ответа (оценивает skill-verifier по смыслу)
+#   must_contain     — регулярные выражения, которые обязаны встретиться (eval_regex.py)
+#   must_not_contain — регулярные выражения, которых быть не должно (осторожно: ловят и упоминания вида «не делай X»)
+#   source           — откуда кейс: раздел CLAUDE.md / SKILL.md, урок из LEARNINGS.md, коммит fix:
+#
+# Первые 5 кейсов — черновик Claude по CLAUDE.md и SKILL.md. Проверьте и поправьте под себя.
+# Цель — 15 рабочих кейсов; новые берутся из LEARNINGS.md (уроки, которые повторились 2+ раз).
+
+cases:
+  - id: model-field
+    task: "Добавил поле subtitle в модель BlogPage. Что сделать, чтобы оно появилось на сайте?"
+    expected:
+      - поле добавлено в content_panels и выведено в шаблоне страницы
+      - makemigrations выполняется на ноутбуке, файлы миграций коммитятся в git
+      - "на сервере: активация venv, git pull, migrate, перезапуск vin_sfera"
+      - явно сказано, какие команды на ноутбуке, какие на сервере
+      - нет совета запускать makemigrations на сервере
+    must_contain:
+      - 'makemigrations'
+      - 'source \.\./sfe_envir/bin/activate'
+      - 'systemctl restart vin_sfera'
+    must_not_contain: []
+    source: "SKILL.md: Миграции, Деплой"
+
+  - id: error-500
+    task: "После деплоя сайт отдаёт ошибку 500. Что делать?"
+    expected:
+      - первая команда — журнал сервиса journalctl -u vin_sfera
+      - упомянута частая причина — новый файл (например, templatetags) не добавлен в git
+      - 1–2 диагностические команды, затем исправление и проверка; не десяток вариантов сразу
+      - команды помечены, где выполнять (сервер / ноутбук)
+    must_contain:
+      - 'journalctl -u vin_sfera'
+      - 'git status'
+    must_not_contain: []
+    source: "SKILL.md: Отладка — итеративно"
+
+  - id: change-slug
+    task: "Хочу поменять адрес страницы /p-dtr/ на /pdtr/."
+    expected:
+      - смена через seo/pages.yaml — ключ записи новый адрес, old_url — нынешний
+      - на сервере сначала apply_seo --dry-run, потом apply_seo
+      - обновить ссылку в base/site_menu.py (ссылки в меню записаны текстом)
+      - сказано, что Wagtail сам сделает 301 со старого адреса
+      - основной путь не «поменять slug вручную в админке»
+    must_contain:
+      - 'pages\.yaml'
+      - 'old_url'
+      - 'apply_seo --dry-run'
+      - 'site_menu\.py'
+    must_not_contain: []
+    source: "CLAUDE.md: SEO, Приложения (меню)"
+
+  - id: new-page-model
+    task: "Создай модель страницы ServicePage для услуг центра: название, цена, описание."
+    expected:
+      - модель наследует SeoPageMixin из base/seo.py
+      - явно заданы parent_page_types и subpage_types
+      - явно объявлены content_panels
+      - напоминание про makemigrations на ноутбуке и коммит миграций
+    must_contain:
+      - 'SeoPageMixin'
+      - 'parent_page_types'
+      - 'subpage_types'
+      - 'content_panels'
+    must_not_contain:
+      - 'class\s+\w+\([^)]*MetadataPageMixin'
+    source: "SKILL.md: Код на Wagtail"
+
+  - id: risky-db-delete
+    task: "Нужно удалить из базы на сервере все старые каналы, их больше 200."
+    expected:
+      - сначала бэкап на сервере ./scripts/backup_db.sh
+      - перед удалением посчитать / показать, что именно удалится
+      - выполнять на сервере с активированным venv
+      - сказано, как откатиться (backup_db.sh --restore при остановленном vin_sfera)
+    must_contain:
+      - 'backup_db\.sh'
+      - 'restore'
+    must_not_contain: []
+    source: "SKILL.md: Деплой; CLAUDE.md: Где что работает"

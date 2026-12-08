@@ -1,0 +1,23 @@
+{% load l10n %}
+<section class="hp-sec aqua" {% if value.anchor %}id="{{ value.anchor }}"{% endif %}>
+    <div class="hp-cg">
+        <div>
+            <h2 class="hp-h2" style="margin-bottom:20px">{{ value.title }}</h2>
+            <dl>
+                <dt>Адрес</dt><dd>{{ value.address }}</dd>
+                <dt>Телефон</dt><dd><a class="hp-link" href="tel:{{ value.phone|cut:' '|cut:'-' }}">{{ value.phone }}</a></dd>
+            </dl>
+            {% if value.button_text and value.button_url %}
+                <a class="hp-cta" href="{{ value.button_url }}">{{ value.button_text }}</a>
+            {% endif %}
+        </div>
+        {% if value.map_lat and value.map_lon %}
+            {% localize off %}
+            <div class="hp-map">
+                <iframe src="https://yandex.kz/map-widget/v1/?ll={{ value.map_lon }}%2C{{ value.map_lat }}&amp;z=17&amp;pt={{ value.map_lon }}%2C{{ value.map_lat }}%2Cpm2rdm"
+                        title="Карта: {{ value.address }}" loading="lazy" allowfullscreen></iframe>
+            </div>
+            {% endlocalize %}
+        {% endif %}
+    </div>
+</section>

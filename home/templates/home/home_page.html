@@ -1,9 +1,18 @@
 {% extends "base.html" %}
 {% load wagtailcore_tags %}
 
+{% block extra_head %}{% include "home/includes/home_styles.html" %}{% endblock %}
+
 {% block content %}
-    {# Новый контент из блоков #}
-    {% for block in page.content_blocks %}
-        {% include_block block %}
-    {% endfor %}
+    {# Блоки главной. Скрытые (галочка «Скрыть на сайте») не выводятся. #}
+    <div class="hp">
+        {% for block in page.visible_content %}
+            {% if block.block_type == "section" %}
+                {# «Текст + изображение» на главной — в оформлении главной #}
+                {% include "home/blocks/home/about.html" with value=block.value %}
+            {% else %}
+                {% include_block block %}
+            {% endif %}
+        {% endfor %}
+    </div>
 {% endblock %}

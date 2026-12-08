@@ -1,0 +1,77 @@
+{# Оформление главной: шрифты и цвета. Палитра: петроль #0b5563, вода #e4f1f2, шафран #f2a93b. #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+    .hp { display: flex; flex-direction: column; gap: 40px; }
+    .hp-sec { font: 16px/1.6 "Golos Text", system-ui, sans-serif; color: #142a2e; background: #fff; border-radius: 20px; padding: 56px 56px; scroll-margin-top: 140px; }
+    .hp-sec.aqua { background: #e4f1f2; }
+    .hp-sec.dark { background: #0a3a44; color: #d3e8eb; }
+    .hp-sec.petrol { background: #0b5563; color: #e6f3f4; }
+    .hp-h2 { font: 600 38px/1.12 Literata, Georgia, serif; letter-spacing: -.01em; margin: 0 0 14px; color: #0b3c46; text-wrap: balance; }
+    .hp-sec.dark .hp-h2, .hp-sec.petrol .hp-h2 { color: #fff; }
+    .hp-h3 { font: 600 19px/1.25 Literata, Georgia, serif; margin: 0 0 6px; color: #0b3c46; }
+    .hp-lead { max-width: 40em; color: #3d5357; margin: 0 0 26px; }
+    .hp-small { font-size: 13px; color: #5e7377; margin-top: 14px; }
+    .hp-link { color: #0b5563; font-weight: 500; text-decoration: none; border-bottom: 1px solid #9cc6cc; }
+    .hp-link:hover { border-color: #0b5563; }
+    .hp-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 26px; border-radius: 999px; background: #f2a93b; color: #1c1405; font-weight: 600; text-decoration: none; }
+    .hp-cta:hover { background: #d98d1d; }
+    .hp a:focus-visible { outline: 3px solid #f2a93b; outline-offset: 2px; }
+    /* О центре */
+    .hp-ti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+    .hp-ti .rich-text p { margin: 0 0 12px; }
+    .hp-ti img { width: 100%; height: auto; border-radius: 16px; display: block; }
+    /* Методы */
+    .hp-mlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; border-top: 1px solid #cfe1e3; }
+    .hp-mi { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding: 22px 0; border-bottom: 1px solid #cfe1e3; }
+    .hp-mi svg { width: 52px; height: 52px; }
+    .hp-mi p { color: #3d5357; margin: 0 0 8px; font-size: 15.5px; }
+    /* Шаги */
+    .hp-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+    .hp-st { border-top: 2px solid #0b5563; padding-top: 14px; }
+    .hp-st .n { font: 600 40px/1 Literata, serif; color: #0b5563; display: block; margin-bottom: 10px; }
+    .hp-st p { font-size: 15px; color: #3d5357; margin: 0; }
+    /* С чем обращаются */
+    .hp-cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .hp-ci { background: #fff; border: 1px solid #cfe1e3; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-height: 118px; color: #142a2e; text-decoration: none; }
+    a.hp-ci:hover { border-color: #0b5563; }
+    .hp-ci b { font-weight: 600; line-height: 1.3; }
+    .hp-ci span { font-size: 13.5px; color: #4b6266; }
+    /* Акцент */
+    .hp-acc { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; }
+    .hp-acc .rich-text p { margin: 0; max-width: 36em; }
+    .hp-acc .links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: flex-end; }
+    .hp-acc .links a { color: #fff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+    /* Вопросы */
+    .hp-faq details { border-bottom: 1px solid #cfe1e3; }
+    .hp-faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    .hp-faq summary::-webkit-details-marker { display: none; }
+    .hp-faq summary::after { content: "+"; font: 400 24px/1 Literata, serif; color: #0b5563; }
+    .hp-faq details[open] summary::after { content: "−"; }
+    .hp-faq .ans { color: #3d5357; max-width: 46em; padding-bottom: 14px; }
+    .hp-faq .ans p { margin: 0 0 8px; }
+    /* Отзывы */
+    .hp-rev { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .hp-rev figure { margin: 0; background: #f4f9f9; border-radius: 14px; padding: 20px; }
+    .hp-rev blockquote { margin: 0 0 10px; }
+    .hp-rev figcaption { font-size: 14px; color: #5e7377; }
+    /* Контакты */
+    .hp-cg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: stretch; }
+    .hp-cg dl { margin: 0 0 26px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 20px; }
+    .hp-cg dt { color: #5e7377; }
+    .hp-cg dd { margin: 0; font-weight: 500; }
+    .hp-map { border-radius: 14px; overflow: hidden; min-height: 280px; background: #fff; border: 1px solid #cfe1e3; }
+    .hp-map iframe { width: 100%; height: 100%; min-height: 280px; border: 0; display: block; }
+    /* Узкие экраны: базовая перестройка (мобильную вёрстку доведём после утверждения) */
+    @media (max-width: 900px) {
+        .hp-sec { padding: 36px 20px; }
+        .hp-h2 { font-size: 30px; }
+        .hp-ti, .hp-cg, .hp-acc, .hp-mlist { grid-template-columns: minmax(0, 1fr); }
+        .hp-acc .links { justify-content: flex-start; }
+        .hp-steps, .hp-cgrid, .hp-rev { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+        .hp-steps, .hp-cgrid, .hp-rev { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
