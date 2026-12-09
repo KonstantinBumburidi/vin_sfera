@@ -30,6 +30,17 @@ P-DTR (Proprioceptive Deep Tendon Reflex, метод Хосе Паломара),
 - `base` — общие вещи: SEO (`seo.py`, `seo_file.py`, команды `export_seo`/`apply_seo`, тег `templatetags/seo_tags.py`)
 - `channels`, `feed`, `account` — личный кабинет, каналы, лента
 - `spblock`, `search`
+- `schedule` — расписание врача и запись на приём (ADR `docs/adr/0001-zapis-na-priem.md`):
+  - админка: меню «Расписание» (Записи, Рабочие часы, Выходные и особые часы) и «Настройки → Настройки записи»
+    (длительность, шаг, на сколько дней вперёд, минимум часов до приёма, email уведомлений, вкл/выкл онлайн-записи);
+  - свободное время не хранится, его считает `schedule/slots.py`; страница записи — `BookingPage` (/zapis/, noindex);
+  - создавать записи только через `schedule.services.create_booking` (форма сайта, позже команда `fetch_bookings` из писем);
+    `external_id` = Message-ID письма, повторно запись не создаётся;
+  - двойную бронь не пропустит PostgreSQL (`ExclusionConstraint`); запись с сайта сразу занимает время (статус «Новая»),
+    отменённая — освобождает;
+  - первичная настройка: `python3 manage.py setup_booking --dry-run && python3 manage.py setup_booking`
+    (Пн–Пт 10:00–18:00 и страница /zapis/; часы задать иначе: `--hours "0-4 10:00-18:00" --hours "5 10:00-14:00"`);
+  - время на сайте и в админке — Алматы (`TIME_ZONE = "Asia/Almaty"`), в базе — UTC.
 - Шаблоны сайта: `vin_sfera/templates/` (`base.html`, `includes/seo_meta.html`)
 - Главное меню (две строки в шапке) задано в коде: `base/site_menu.py`, вывод — `includes/menu/*.html`.
   wagtailmenus установлен, но в шапке больше не используется. Пункты с `url=None` на сайте скрыты.

@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "base",
     "feed",
     "account",
+    "schedule",  # расписание врача и запись на приём
 ]
 
 MIDDLEWARE = [
@@ -192,7 +193,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Almaty"  # время на сайте и в админке; в базе хранится UTC
 USE_I18N = True
 USE_TZ = True
 

@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags tz %}
+
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Literata:opsz,wght@7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+  .bk { --petrol:#0b5563; --petrol-d:#083f49; --water:#e4f1f2; --saffron:#f2a93b; --ink:#1f2d33;
+        font-family:"Golos Text",system-ui,sans-serif; color:var(--ink); }
+  .bk h1, .bk h2, .bk .bk-serif { font-family:"Literata",Georgia,serif; }
+  .bk-panel { background:#fff; border-radius:24px; box-shadow:0 1px 2px rgba(11,85,99,.06),0 12px 32px -18px rgba(11,85,99,.25); }
+  .bk-step { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:999px;
+             background:var(--water); color:var(--petrol); font-weight:600; font-size:14px; flex:none; }
+  .bk-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+  .bk-wd { text-align:center; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:#6b7f86; padding-bottom:2px; }
+  .bk-day { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+            height:64px; border-radius:14px; border:1px solid #d7e6e8; background:#fff; cursor:pointer;
+            transition:background .15s,border-color .15s,color .15s; }
+  .bk-day .n { font-size:20px; font-weight:600; line-height:1; }
+  .bk-day .c { font-size:11px; color:#5d7a80; }
+  .bk-day .m { position:absolute; top:5px; left:8px; font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--saffron); }
+  .bk-day-radio:checked + .bk-day .m { color:#ffd58f; }
+  .bk-day:hover { border-color:var(--petrol); }
+  .bk-day.is-off { background:transparent; border-style:dashed; border-color:#e2e8ea; color:#b3c0c3; cursor:default; }
+  .bk-day.is-off .c { color:#c4cfd1; }
+  .bk-day-radio:checked + .bk-day, .bk-day.is-active { background:var(--petrol); border-color:var(--petrol); color:#fff; }
+  .bk-day-radio:checked + .bk-day .c, .bk-day.is-active .c { color:#cfe6e9; }
+  .bk-day-radio:focus-visible + .bk-day { outline:3px solid var(--saffron); outline-offset:2px; }
+  .bk-month { grid-column:1/-1; font-weight:600; color:var(--petrol); padding:6px 2px 0; }
+  .bk-times { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:10px; }
+  .bk-time { display:block; text-align:center; padding:12px 0; border-radius:12px; border:1px solid #cfe0e3; background:#fff;
+             font-weight:600; font-size:16px; cursor:pointer; transition:all .15s; }
+  .bk-time:hover { border-color:var(--petrol); color:var(--petrol); }
+  .bk-time-radio:checked + .bk-time { background:var(--saffron); border-color:var(--saffron); color:#2b1d05; box-shadow:0 6px 14px -8px rgba(242,169,59,.9); }
+  .bk-time-radio:focus-visible + .bk-time { outline:3px solid var(--petrol); outline-offset:2px; }
+  .bk-input { width:100%; border:1px solid #cfe0e3; border-radius:12px; padding:12px 14px; font-size:16px; background:#fbfdfd; }
+  .bk-input:focus { outline:none; border-color:var(--petrol); box-shadow:0 0 0 3px rgba(11,85,99,.15); background:#fff; }
+  .bk-btn { width:100%; background:var(--petrol); color:#fff; border-radius:14px; padding:15px 20px; font-weight:600; font-size:17px; transition:background .15s; }
+  .bk-btn:hover { background:var(--petrol-d); }
+  .bk-err { color:#b3261e; font-size:14px; margin-top:6px; }
+  .bk-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .bk-pick { background:var(--water); border-radius:14px; padding:14px 16px; }
+  .bk-js .bk-group { display:none; }
+  .bk-js .bk-group.is-active { display:block; }
+  .bk-js .bk-group-title { display:none; }
+</style>
+{% endblock %}
+
+{% block content %}{% timezone "Asia/Almaty" %}
+<div class="bk" id="bk">
+
+  {% if done %}
+    {# ─── Экран «Вы записаны» ─── #}
+    <section class="bk-panel max-w-2xl mx-auto px-10 py-12 text-center">
+      <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full" style="background:var(--water)">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0b5563" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h1 class="text-3xl font-semibold mb-3" style="color:var(--petrol)">Вы записаны</h1>
+      <p class="text-xl mb-1">{{ done.date }}, <b>{{ done.start|time:"H:i" }}</b></p>
+      <p class="text-gray-600 mb-6">{{ done.booking.name }}, {{ done.booking.phone_display }}</p>
+      <div class="prose max-w-none text-gray-700">{{ page.success_text|richtext }}</div>
+      <a href="/" class="inline-block mt-8 text-cyan-800 hover:underline">← На главную</a>
+    </section>
+
+  {% else %}
+    {# ─── Шапка ─── #}
+    <header class="mb-8 max-w-3xl">
+      <h1 class="text-4xl font-semibold mb-4" style="color:var(--petrol)">{{ page.title }}</h1>
+      {% if page.intro %}<div class="prose prose-lg max-w-none text-gray-700">{{ page.intro|richtext }}</div>{% endif %}
+      <ul class="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[15px] text-gray-600">
+        <li>⏱ Приём — около {{ conf.duration }} мин</li>
+        {% if page.address %}<li>📍 {{ page.address }}</li>{% endif %}
+        {% if settings.base.NavigationSettings.phone %}<li>📞 <a class="text-cyan-800 hover:underline" href="tel:{{ settings.base.NavigationSettings.phone|cut:' ' }}">{{ settings.base.NavigationSettings.phone }}</a></li>{% endif %}
+      </ul>
+    </header>
+
+    {% if not conf.booking_enabled or not open_days %}
+      <section class="bk-panel px-10 py-10 max-w-3xl">
+        <div class="prose prose-lg max-w-none">{{ page.closed_text|richtext }}</div>
+      </section>
+    {% else %}
+    <form method="post" novalidate class="grid grid-cols-12 gap-8 items-start">
+      {% csrf_token %}
+
+      {# ─── Слева: день и время ─── #}
+      <section class="col-span-12 lg:col-span-7 bk-panel p-8">
+        <h2 class="flex items-center gap-3 text-xl font-semibold mb-5"><span class="bk-step">1</span>Выберите день</h2>
+        <div class="bk-cal mb-8" role="radiogroup" aria-label="День приёма">
+          {% for wd in weekdays %}<div class="bk-wd">{{ wd }}</div>{% endfor %}
+          {% for week in weeks %}
+            {% for d in week %}
+              {% if not d %}<div></div>
+              {% elif d.slots %}
+                <input type="radio" name="day" value="{{ d.key }}" id="day-{{ d.key }}" class="bk-day-radio sr-only"
+                       {% if d.key == selected_day %}checked{% endif %}>
+                <label for="day-{{ d.key }}" class="bk-day" title="{{ d.label }}">
+                  {% if d.month_mark %}<span class="m">{{ d.month_mark }}</span>{% endif %}<span class="n">{{ d.date.day }}</span><span class="c">{{ d.count_label }}</span>
+                </label>
+              {% else %}
+                <div class="bk-day is-off" title="{{ d.label }}: нет свободного времени">{% if d.month_mark %}<span class="m">{{ d.month_mark }}</span>{% endif %}<span class="n">{{ d.date.day }}</span><span class="c">—</span></div>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <h2 class="flex items-center gap-3 text-xl font-semibold mb-5"><span class="bk-step">2</span>Выберите время</h2>
+        {% for d in open_days %}
+          <fieldset class="bk-group mb-5{% if d.key == selected_day %} is-active{% endif %}" data-day="{{ d.key }}">
+            <legend class="bk-group-title font-semibold mb-3">{{ d.label }}</legend>
+            <p class="text-gray-500 mb-3 text-[15px]">{{ d.label|capfirst }}</p>
+            <div class="bk-times">
+              {% for s in d.slots %}
+                <input type="radio" name="slot" value="{{ s.isoformat }}" id="s-{{ s|date:'YmdHi' }}" class="bk-time-radio sr-only"
+                       data-label="{{ d.label }}, {{ s|time:'H:i' }}" {% if s.isoformat == selected_slot %}checked{% endif %}>
+                <label for="s-{{ s|date:'YmdHi' }}" class="bk-time">{{ s|time:"H:i" }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endfor %}
+        {% if form.slot.errors %}<p class="bk-err">{{ form.slot.errors.0 }}</p>{% endif %}
+      </section>
+
+      {# ─── Справа: контакты ─── #}
+      <section class="col-span-12 lg:col-span-5 bk-panel p-8 lg:sticky lg:top-6">
+        <h2 class="flex items-center gap-3 text-xl font-semibold mb-5"><span class="bk-step">3</span>Ваши данные</h2>
+
+        <div class="bk-pick mb-6">
+          <div class="text-[13px] uppercase tracking-wider text-gray-500 mb-1">Время приёма</div>
+          <div id="bk-pick" class="font-semibold text-lg" style="color:var(--petrol)">Не выбрано</div>
+        </div>
+
+        {% if form.non_field_errors %}<p class="bk-err mb-4">{{ form.non_field_errors.0 }}</p>{% endif %}
+
+        <label class="block mb-4">
+          <span class="block mb-1.5 text-[15px] font-medium">{{ form.name.label }}</span>
+          <input class="bk-input" type="text" name="name" maxlength="120" autocomplete="name" required value="{{ form.name.value|default:'' }}">
+          {% if form.name.errors %}<span class="bk-err block">{{ form.name.errors.0 }}</span>{% endif %}
+        </label>
+        <label class="block mb-4">
+          <span class="block mb-1.5 text-[15px] font-medium">{{ form.phone.label }}</span>
+          <input class="bk-input" type="tel" name="phone" maxlength="30" autocomplete="tel" placeholder="+7 ___ ___ __ __" required value="{{ form.phone.value|default:'' }}">
+          {% if form.phone.errors %}<span class="bk-err block">{{ form.phone.errors.0 }}</span>{% endif %}
+        </label>
+        <label class="block mb-5">
+          <span class="block mb-1.5 text-[15px] font-medium">{{ form.comment.label }}</span>
+          <textarea class="bk-input" name="comment" rows="3" maxlength="1000">{{ form.comment.value|default:'' }}</textarea>
+        </label>
+        <div class="bk-trap" aria-hidden="true"><label>Сайт <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="flex items-start gap-3 mb-6 text-[14px] text-gray-600 cursor-pointer">
+          <input type="checkbox" name="consent" class="mt-1 h-4 w-4 accent-[#0b5563]" {% if form.consent.value %}checked{% endif %} required>
+          <span>{{ page.consent_text }}</span>
+        </label>
+        {% if form.consent.errors %}<p class="bk-err -mt-4 mb-4">{{ form.consent.errors.0 }}</p>{% endif %}
+
+        <button type="submit" class="bk-btn">Записаться на приём</button>
+        <p class="mt-4 text-[13px] text-gray-500 text-center">Мы перезвоним, чтобы подтвердить запись</p>
+      </section>
+    </form>
+    {% endif %}
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("bk");
+  if (!root || !root.querySelector(".bk-cal")) return;
+  root.classList.add("bk-js");
+  var pick = document.getElementById("bk-pick");
+  function showDay(key) {
+    root.querySelectorAll(".bk-group").forEach(function (g) {
+      g.classList.toggle("is-active", g.dataset.day === key);
+    });
+  }
+  function showPick() {
+    var s = root.querySelector(".bk-time-radio:checked");
+    pick.textContent = s ? s.dataset.label : "Не выбрано";
+  }
+  root.querySelectorAll(".bk-day-radio").forEach(function (r) {
+    r.addEventListener("change", function () { showDay(r.value); });
+  });
+  root.querySelectorAll(".bk-time-radio").forEach(function (r) {
+    r.addEventListener("change", showPick);
+  });
+  var checked = root.querySelector(".bk-day-radio:checked");
+  if (checked) showDay(checked.value);
+  showPick();
+})();
+</script>
+{% endtimezone %}{% endblock %}
