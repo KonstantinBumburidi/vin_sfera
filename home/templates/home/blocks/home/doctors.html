@@ -8,9 +8,9 @@
                 <div class="hp-doc-ph">
                     {% for ph in d.photos %}
                         {% if forloop.first %}
-                            {% image ph fill-640x480 alt=d.v.name loading="lazy" %}
+                            {% image ph max-800x800 alt=d.v.name loading="lazy" %}
                         {% else %}
-                            {% image ph fill-320x320 alt=d.v.name loading="lazy" %}
+                            {% image ph max-400x400 alt=d.v.name loading="lazy" %}
                         {% endif %}
                     {% endfor %}
                     {% for slot in d.empty %}

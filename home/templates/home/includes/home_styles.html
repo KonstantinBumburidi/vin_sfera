@@ -68,7 +68,8 @@
     .hp-doc { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 44px; padding: 32px 0; border-top: 1px solid #cfe1e3; }
     .hp-doc:first-child { border-top: 0; padding-top: 8px; }
     .hp-doc-ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
-    .hp-doc-ph > img, .hp-doc-ph > .hp-doc-empty { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+    .hp-doc-ph > img, .hp-doc-ph > .hp-doc-empty { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; border-radius: 14px; display: block; }
+    /* фото без обрезки на сервере: CSS кадрирует, верх кадра (лицо) остаётся */
     .hp-doc-ph > :first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
     .hp-doc-empty { background: #e4f1f2; color: #9cc6cc; display: flex !important; align-items: center; justify-content: center; }
     .hp-doc-name { font-size: 24px; margin-bottom: 4px; }
