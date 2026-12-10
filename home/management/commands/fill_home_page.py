@@ -3,6 +3,12 @@
     python3 manage.py fill_home_page --dry-run          # показать, что будет записано
     python3 manage.py fill_home_page --force            # записать и опубликовать
     python3 manage.py fill_home_page --force --draft    # записать черновиком (посмотреть в админке)
+    python3 manage.py fill_home_page --only concerns,doctors,contacts,faq,hero --photos-dir ~/врачи
+                                                        # обновить только эти блоки, остальные не трогать
+
+Галочка «Скрыть на сайте», поставленная в админке, сохраняется: блок того же типа остаётся скрытым.
+С --only остальные блоки (их порядок и ручные правки) остаются как есть, а новый блок
+встаёт после того блока, за которым он идёт в home.yaml.
 
 Заменяет все блоки «Контент (блоки)» главной. Первый экран (hero) и картинка блока «О Центре»
 берутся с текущей главной как есть. Прежняя версия остаётся в «Истории» страницы.
@@ -12,6 +18,9 @@ SEO главной здесь не меняется — для этого seo/pa
 """
 import re
 from pathlib import Path
+
+from django.core.files import File
+from wagtail.images import get_image_model
 
 import yaml
 from django.core.exceptions import ValidationError
@@ -44,8 +53,12 @@ class Command(BaseCommand):
         parser.add_argument("--draft", action="store_true", help="Сохранить черновиком, не публиковать")
         parser.add_argument("--force", action="store_true",
                             help="Заменить уже заполненную главную (или главную с черновиком)")
+        parser.add_argument("--only", default="",
+                            help="Обновить только эти типы блоков через запятую: concerns,doctors,contacts")
+        parser.add_argument("--photos-dir", default="",
+                            help="Папка с фото врачей: недостающие картинки загрузятся оттуда")
 
-    def handle(self, *args, dry_run, draft, force, **opts):
+    def handle(self, *args, dry_run, draft, force, only, photos_dir, **opts):
         if not DATA_FILE.exists():
             raise CommandError(f"Нет файла {DATA_FILE}")
         data = yaml.safe_load(DATA_FILE.read_text(encoding="utf-8")) or {}
@@ -55,26 +68,43 @@ class Command(BaseCommand):
             raise CommandError(f"Корень сайта — {type(page).__name__}, а не HomePage")
         self.current = list(page.content_blocks.raw_data)
 
-        raw = []
-        for n, b in enumerate(data.get("blocks") or [], 1):
+        self.only = {t.strip() for t in only.split(",") if t.strip()}
+        self.photos_dir = Path(photos_dir).expanduser() if photos_dir else None
+        self.dry_run = dry_run
+        self.new_images = []
+        yaml_blocks = data.get("blocks") or []
+        unknown = self.only - {b.get("type") for b in yaml_blocks}
+        if unknown:
+            raise CommandError(f"--only: в home.yaml нет блоков {', '.join(sorted(unknown))}")
+
+        built = []
+        for n, b in enumerate(yaml_blocks, 1):
             self.n = n
-            raw.append(self.build(b))
+            if self.only and b.get("type") not in self.only:
+                built.append(None)
+                continue
+            built.append(self.build(b))
+        raw = self.merge(yaml_blocks, built) if self.only else self.keep_hidden(built)
         self.check_anchors(raw)
         body = self.validate(raw)
         self.report(page, raw)
 
         filled = len(self.current) > 0
-        if not force:
+        if self.new_images:
+            verb = "будут загружены" if dry_run else "загружены"
+            self.stdout.write(f"Фото {verb} в «Изображения»: {', '.join(self.new_images)}")
+        if dry_run:
+            hint = "ту же команду без --dry-run" if self.only else \
+                "python3 manage.py fill_home_page" + (" --force" if filled else "")
+            self.stdout.write(f"Это была проверка (--dry-run), ничего не записано. Чтобы записать: {hint}")
+            return
+        if not force and not self.only:
             if filled:
                 raise CommandError("Главная уже заполнена. Чтобы заменить блоки, добавьте --force "
                                    "(старую версию можно будет вернуть в админке через «Историю»)")
             if page.has_unpublished_changes:
                 raise CommandError("У главной есть неопубликованный черновик — опубликуйте или удалите его, "
                                    "либо добавьте --force")
-        if dry_run:
-            self.stdout.write("Это была проверка (--dry-run), ничего не записано. "
-                              "Чтобы записать: python3 manage.py fill_home_page" + (" --force" if filled else ""))
-            return
 
         with transaction.atomic():
             page.content_blocks = body
@@ -125,7 +155,11 @@ class Command(BaseCommand):
         hero = self.current_block("hero")
         if hero is None:
             self.fail("на текущей главной нет первого экрана (hero), брать нечего")
-        return "hero", dict(hero)
+        value = dict(hero)
+        for key in ("title", "subtitle"):
+            if isinstance(value.get(key), str):
+                value[key] = text(value[key])   # двойные пробелы → одинарные
+        return "hero", value
 
     def build_about(self, b):
         image = b.get("image")
@@ -190,6 +224,91 @@ class Command(BaseCommand):
             "map_lat": b.get("map_lat"), "map_lon": b.get("map_lon"),
         }
 
+    def build_doctors(self, b):
+        items = []
+        for it in b.get("items") or []:
+            photos = it.get("photos") or []
+            if len(photos) > 3:
+                self.fail(f"у «{it.get('name')}» больше 3 фото")
+            items.append({
+                "name": text(it.get("name")), "role": text(it.get("role")),
+                "experience": text(it.get("experience")),
+                "photos": [pk for pk in (self.photo(name) for name in photos) if pk is not None],
+                "about": clean_html(it.get("about")),
+                "methods": [text(m) for m in it.get("methods") or []],
+                "education": [text(e) for e in it.get("education") or []],
+            })
+        return "doctors", {"title": text(b.get("title")), "intro": text(b.get("intro")), "items": items}
+
+    def photo(self, name):
+        """id картинки: ищем по названию (имя файла без расширения), иначе загружаем из --photos-dir."""
+        Image = get_image_model()
+        title = Path(str(name)).stem
+        found = Image.objects.filter(title=title).order_by("pk").first()
+        if found:
+            return found.pk
+        if self.photos_dir is None:
+            self.fail(f"нет картинки «{title}» в «Изображениях». Загрузите её или добавьте --photos-dir")
+        path = self.photos_dir / str(name)
+        if not path.is_file():
+            self.fail(f"нет файла {path}")
+        self.new_images.append(str(name))
+        if self.dry_run:
+            return None
+        with path.open("rb") as f:
+            image = Image(title=title)
+            image.file.save(path.name, File(f), save=False)
+            if hasattr(image, "_set_image_file_metadata"):
+                image._set_image_file_metadata()
+            image.save()
+        return image.pk
+
+    # ---------- сборка страницы ----------
+    def keep_hidden(self, raw):
+        """Галочку «Скрыть на сайте» берём с текущего блока того же типа (по порядку)."""
+        pool = {}
+        for item in self.current:
+            pool.setdefault(item.get("type"), []).append(item)
+        for block in raw:
+            same = pool.get(block["type"]) or []
+            if same:
+                old = same.pop(0)
+                block["value"]["hidden"] = bool(old.get("value", {}).get("hidden"))
+                if old.get("id"):
+                    block["id"] = old["id"]
+        return raw
+
+    def merge(self, yaml_blocks, built):
+        """--only: заменяем блоки выбранных типов, остальное оставляем как есть."""
+        fresh = {}
+        for b in built:
+            if b is not None:
+                fresh.setdefault(b["type"], []).append(b)
+        result = []
+        for item in self.current:
+            queue = fresh.get(item.get("type"))
+            if queue:
+                block = queue.pop(0)
+                block["value"]["hidden"] = bool(item.get("value", {}).get("hidden"))
+                if item.get("id"):
+                    block["id"] = item["id"]
+                result.append(block)
+            else:
+                result.append(item)
+        # новых блоков на странице ещё нет: ставим после предыдущего по home.yaml
+        types = [b.get("type") for b in yaml_blocks]
+        for b in built:
+            if b is None or b not in sum(fresh.values(), []):
+                continue
+            pos = len(result)
+            for prev in reversed(types[:types.index(b["type"])]):
+                idx = [i for i, it in enumerate(result) if it.get("type") == prev]
+                if idx:
+                    pos = idx[-1] + 1
+                    break
+            result.insert(pos, b)
+        return result
+
     # ---------- проверки ----------
     def check_anchors(self, raw):
         seen = set()
@@ -215,11 +334,15 @@ class Command(BaseCommand):
         self.stdout.write(f"Главная «{page.title}»: сейчас блоков {len(self.current)}, будет {len(raw)}")
         names = {"hero": "Первый экран (как есть)", "section": "Текст + изображение", "methods": "Методы",
                  "steps": "Шаги", "concerns": "С чем обращаются", "accent": "Акцент", "faq": "Вопросы",
-                 "reviews": "Отзывы", "contacts": "Контакты"}
+                 "reviews": "Отзывы", "contacts": "Контакты", "doctors": "Врачи"}
         for n, block in enumerate(raw, 1):
             v = block["value"]
             count = len(v.get("items") or v.get("links") or [])
             extra = f", пунктов: {count}" if count else ""
             if block["type"] == "reviews" and not count:
                 extra = " (пусто — на сайте не показывается)"
+            if v.get("hidden"):
+                extra += " [скрыт]"
+            if self.only and block["type"] in self.only:
+                extra += " ← обновляется"
             self.stdout.write(f"  {n:2}. {names.get(block['type'], block['type'])}: «{v.get('title', '')}»{extra}")

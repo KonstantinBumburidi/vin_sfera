@@ -63,11 +63,30 @@
     .hp-cg dd { margin: 0; font-weight: 500; }
     .hp-map { border-radius: 14px; overflow: hidden; min-height: 280px; background: #fff; border: 1px solid #cfe1e3; }
     .hp-map iframe { width: 100%; height: 100%; min-height: 280px; border: 0; display: block; }
+    /* Врачи */
+    .hp-docs { display: flex; flex-direction: column; }
+    .hp-doc { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 44px; padding: 32px 0; border-top: 1px solid #cfe1e3; }
+    .hp-doc:first-child { border-top: 0; padding-top: 8px; }
+    .hp-doc-ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+    .hp-doc-ph > img, .hp-doc-ph > .hp-doc-empty { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+    .hp-doc-ph > :first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+    .hp-doc-empty { background: #e4f1f2; color: #9cc6cc; display: flex !important; align-items: center; justify-content: center; }
+    .hp-doc-name { font-size: 24px; margin-bottom: 4px; }
+    .hp-doc-role { margin: 0; color: #0b5563; font-weight: 500; }
+    .hp-doc-exp { margin: 2px 0 14px; color: #5e7377; font-size: 15px; }
+    .hp-doc-about p { margin: 0 0 10px; max-width: 46em; }
+    .hp-doc-h4 { font-weight: 600; margin: 16px 0 6px; }
+    .hp-doc-list { margin: 0; padding-left: 20px; color: #3d5357; font-size: 15.5px; }
+    .hp-doc-list li { margin: 3px 0; }
+    .hp-doc-edu { margin-top: 16px; border-top: 1px solid #cfe1e3; }
+    .hp-doc-edu summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: #0b5563; }
+    .hp-doc-edu .hp-doc-list { font-size: 14.5px; padding-bottom: 6px; }
     /* Узкие экраны: базовая перестройка (мобильную вёрстку доведём после утверждения) */
     @media (max-width: 900px) {
         .hp-sec { padding: 36px 20px; }
         .hp-h2 { font-size: 30px; }
-        .hp-ti, .hp-cg, .hp-acc, .hp-mlist { grid-template-columns: minmax(0, 1fr); }
+        .hp-ti, .hp-cg, .hp-acc, .hp-mlist, .hp-doc { grid-template-columns: minmax(0, 1fr); }
+        .hp-doc-ph { max-width: 420px; }
         .hp-acc .links { justify-content: flex-start; }
         .hp-steps, .hp-cgrid, .hp-rev { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }

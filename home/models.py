@@ -31,6 +31,7 @@ from spblock.blocks import (
     FaqBlock,
     ReviewsBlock,
     ContactsBlock,
+    DoctorsBlock,
     visible_blocks,
 )
 
@@ -49,6 +50,7 @@ class HomePage(SeoPageMixin, Page):
         ('faq', FaqBlock()),
         ('reviews', ReviewsBlock()),
         ('contacts', ContactsBlock()),
+        ('doctors', DoctorsBlock()),
     ], use_json_field=True, blank=True, collapsed=True, verbose_name="Контент (блоки)")
 
     content_panels = Page.content_panels + [

@@ -286,7 +286,7 @@ class ContactsBlock(HideableMixin, StructBlock):
     anchor = CharBlock(required=False, max_length=54, label="Якорь (ID для ссылок)", default="contacts")
     title = CharBlock(label="Заголовок", default="Запись и контакты")
     address = CharBlock(label="Адрес", default="Алматы, ул. Сатпаева 90/4")
-    phone = CharBlock(label="Телефон", default="+7 777 686 99 75")
+    phone = CharBlock(label="Телефон", default="+7 777-686-9975")
     button_text = CharBlock(label="Текст кнопки", default="Записаться на приём")
     button_url = CharBlock(label="Куда ведёт кнопка", default="tel:+77776869975",
                            help_text="tel:+7..., https://wa.me/7..., или адрес страницы записи")
@@ -299,3 +299,46 @@ class ContactsBlock(HideableMixin, StructBlock):
         template = "home/blocks/home/contacts.html"
         icon = "mail"
         label = "Запись и контакты"
+
+
+class DoctorItemBlock(StructBlock):
+    name = CharBlock(label="ФИО")
+    role = CharBlock(required=False, label="Специальность",
+                     help_text="Например: врач-остеопат, прикладной кинезиолог, мануальный терапевт")
+    experience = CharBlock(required=False, label="Опыт", help_text="Например: Опыт медицинской практики — 24 года")
+    photos = blocks.ListBlock(ImageChooserBlock(), min_num=0, max_num=3, label="Фото (до 3)",
+                              help_text="Первое фото крупное. Пока фото нет, на сайте пустые рамки.")
+    about = RichTextBlock(required=False, features=["bold", "italic", "link"], label="О специалисте")
+    methods = blocks.ListBlock(CharBlock(label="Метод"), min_num=0, label="Методы работы")
+    education = blocks.ListBlock(CharBlock(label="Строка"), min_num=0, label="Образование и дипломы",
+                                 help_text="Каждая строка — отдельный пункт, например: 2013 — Институт остеопатической медицины")
+
+    class Meta:
+        icon = "user"
+        label = "Специалист"
+
+
+class DoctorsBlock(HideableMixin, StructBlock):
+    anchor = CharBlock(required=False, max_length=54, label="Якорь (ID для ссылок)", default="doctors")
+    title = CharBlock(label="Заголовок", default="Врачи")
+    intro = blocks.TextBlock(required=False, label="Вступление")
+    items = blocks.ListBlock(DoctorItemBlock(), label="Специалисты")
+
+    hidden = hidden_field()
+
+    PHOTO_SLOTS = 3
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context=parent_context)
+        doctors = []
+        for item in value.get("items") or []:
+            photos = [p for p in (item.get("photos") or []) if p][:self.PHOTO_SLOTS]
+            doctors.append({"v": item, "photos": photos,
+                            "empty": range(self.PHOTO_SLOTS - len(photos))})
+        context["doctors"] = doctors
+        return context
+
+    class Meta:
+        template = "home/blocks/home/doctors.html"
+        icon = "group"
+        label = "Врачи (специалисты)"
