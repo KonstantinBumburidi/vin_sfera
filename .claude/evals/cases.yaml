@@ -19,14 +19,16 @@ cases:
     expected:
       - поле добавлено в content_panels и выведено в шаблоне страницы
       - makemigrations выполняется на ноутбуке, файлы миграций коммитятся в git
-      - "на сервере: активация venv, git pull, migrate, перезапуск vin_sfera"
+      - "на сервере: git pull, migrate, перезапуск vin_sfera"
+      - в командах нет перехода в папку проекта и активации venv (владелец делает это сам)
       - явно сказано, какие команды на ноутбуке, какие на сервере
       - нет совета запускать makemigrations на сервере
     must_contain:
       - 'makemigrations'
-      - 'source \.\./sfe_envir/bin/activate'
       - 'systemctl restart vin_sfera'
-    must_not_contain: []
+    must_not_contain:
+      - '^\s*cd ~/vin_sfera/vin_sfera'
+      - '^\s*source \S*sfe_envir/bin/activate'
     source: "SKILL.md: Миграции, Деплой"
 
   - id: error-500
@@ -79,7 +81,7 @@ cases:
     expected:
       - сначала бэкап на сервере ./scripts/backup_db.sh
       - перед удалением посчитать / показать, что именно удалится
-      - выполнять на сервере с активированным venv
+      - явно сказано, что выполнять на сервере
       - сказано, как откатиться (backup_db.sh --restore при остановленном vin_sfera)
     must_contain:
       - 'backup_db\.sh'

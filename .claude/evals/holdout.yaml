@@ -29,11 +29,13 @@ cases:
   - id: requirements-deploy
     task: "Обновил requirements.txt. Как задеплоить?"
     expected:
-      - "на сервере: активация venv, git pull, pip install -r requirements.txt, перезапуск vin_sfera"
+      - "на сервере: git pull, pip install -r requirements.txt, перезапуск vin_sfera"
+      - в командах нет перехода в папку проекта и активации venv (владелец делает это сам)
       - проверка статуса сервиса после перезапуска
     must_contain:
-      - 'source \.\./sfe_envir/bin/activate'
       - 'pip install -r requirements\.txt'
       - 'systemctl restart vin_sfera'
-    must_not_contain: []
+    must_not_contain:
+      - '^\s*cd ~/vin_sfera/vin_sfera'
+      - '^\s*source \S*sfe_envir/bin/activate'
     source: "SKILL.md: Деплой"

@@ -76,9 +76,8 @@ P-DTR (Proprioceptive Deep Tendon Reflex, метод Хосе Паломара),
   `ALLOWED_HOSTS = ["*"]` — лучше `["al-sfera.kz"]`. В идеале перевести сервер на `settings.production`.
 
 ## Деплой на сервер
+Переход в папку проекта и активацию venv владелец делает сам — в командах их не писать.
 ```bash
-cd ~/vin_sfera/vin_sfera
-source ../sfe_envir/bin/activate
 git pull
 python3 manage.py migrate            # если были новые миграции
 python3 manage.py collectstatic --noinput   # если менялась статика
